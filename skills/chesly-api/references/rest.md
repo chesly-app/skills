@@ -254,7 +254,7 @@ curl -X DELETE https://api.chesly.app/v1/messages/<msg_id> \
 
 - `GET /v1/contacts?q=<name>` finds the people the user has direct chats with, on every network: `q` is 1 to 100 characters, `limit` 1 to 50 (default 20). Each contact has `id` (`contact_…`), `name`, `network`, `account_id` and `chat_id`, the direct chat to send to. No phone numbers or handles.
 - `POST /v1/messages/{message_id}/transcript` answers `{ message_id, text, language, duration_seconds, cached }`. It needs a full-access key and uses the plan's transcription minutes: `plan.transcription_seconds_this_period` of `plan.transcription_seconds_included` in `GET /v1/me`. The same voice note again uses none (`cached` is true). A message that isn't a voice note is `400` `not_a_voice_note`; while transcription is down, `503` `transcription_unavailable`.
-- Past the period's minutes on Personal or Pro, it is `402` `transcription_limit_reached` until the next period: tell the user they come back then, or that Pro has 3,000 minutes. Starter has no transcription (`plan.transcription_seconds_included` is 0), so even the first voice note gets it: tell the user transcription needs Personal or Pro. Don't retry.
+- Past the period's minutes on Personal or Pro, it is `402` `transcription_limit_reached` until the next period: tell the user they come back then, or that Pro has 3,000 minutes. Read and Starter have no transcription (`plan.transcription_seconds_included` is 0), so even the first voice note gets it: tell the user transcription needs Personal or Pro. Don't retry.
 
 ## Limits
 
@@ -274,7 +274,7 @@ Past a limit: `429` with `Retry-After`. More keys separate agents, but never add
 
 ## Plans and billing
 
-Three flat plans, with the same API: reads, sends, events, webhooks, the CLI and MCP, on every connected account. They differ in limits and support:
+Four flat plans, with the same API: reads, events, webhooks, the CLI and MCP, on every connected account, and sends on every plan but Read. They differ in limits and support:
 
 | | Read | Starter | Personal | Pro |
 |---|---|---|---|---|

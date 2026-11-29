@@ -1276,15 +1276,15 @@ test('the_plans_are_stated_once_with_their_limits', () => {
 
 test('transcription_limit_reached_is_never_retried', () => {
   // R117: the period's minutes are used up until the next period. The user decides; no retry loop.
-  // Starter has no transcription, so even its first voice note gets it: transcription needs Personal or Pro.
+  // Read and Starter have no transcription (2026-11-29), so even a first voice note gets it: it needs Personal or Pro.
   for (const file of [join('skills', 'chesly-api', 'SKILL.md'), join('skills', 'chesly-api', 'references', 'rest.md'),
     join('skills', 'chesly-api', 'references', 'mcp.md'), join('skills', 'chesly', 'references', 'recipes.md'),
     join('skills', 'chesly', 'SKILL.md'), join('skills', 'chesly', 'references', 'commands.md')]) {
     const lines = read(file).split('\n').filter((candidate) => candidate.includes('`transcription_limit_reached`'));
     assert.ok(lines.length > 0, `${file} names transcription_limit_reached`);
     assert.ok(lines.some((line) => /next period/.test(line) && /Pro has 3,000 minutes/.test(line)
-      && /Starter has no transcription/.test(line) && /needs Personal or Pro/.test(line) && /[Dd]on't retry/.test(line)),
-      `${file}: wait for the next period or Pro's 3,000 minutes; Starter has none, so it needs Personal or Pro; and don't retry`);
+      && /Read and Starter have no transcription/.test(line) && /needs Personal or Pro/.test(line) && /[Dd]on't retry/.test(line)),
+      `${file}: wait for the next period or Pro's 3,000 minutes; Read and Starter have none, so it needs Personal or Pro; and don't retry`);
   }
 });
 
@@ -1292,6 +1292,14 @@ test('no_metered_pricing_is_left', () => {
   for (const file of copyFiles()) {
     assert.doesNotMatch(read(file), /50,000 calls|overage|spend[ _]limit|calls_exhausted|trial_limit|per 1,000 calls|[$]0\.02|estimated|\bpacks?\b|metered/i, file);
   }
+});
+
+test('the_plans_are_four_and_read_and_starter_have_no_transcription', () => {
+  // 2026-11-29: Read only reads; it and Starter have no transcription.
+  const plans = section(apiReference('rest.md'), 'Plans and billing');
+  assert.match(plans, /^Four flat plans/m);
+  assert.doesNotMatch(plans, /Three flat plans/);
+  assert.match(read(join('skills', 'chesly-api', 'SKILL.md')), /Read and Starter have no transcription/);
 });
 
 test('a_downgrade_waits_for_the_period_end', () => {

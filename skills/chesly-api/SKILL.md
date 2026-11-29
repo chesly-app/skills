@@ -29,7 +29,7 @@ curl https://api.chesly.app/v1/catch_up -H "Authorization: Bearer $CHESLY_API_KE
 - A full-access key reads, sends, edits and deletes. A read-only key may only `GET`, and the MCP server shows it 8 of its 14 tools.
 - Keep a key in an environment variable (`CHESLY_API_KEY`) or a secret store, out of code and repositories, and never type or paste a key itself, on a command line or into the chat. A revoked key stops working on its next request: `chesly logout` and `chesly login --force` revoke the CLI's key, so set up again any client that used it.
 - The API needs a plan: Read, Starter, Personal or Pro, monthly or yearly, the same API with different limits, and calls are counted, never billed. Read only reads: every write answers `403` `insufficient_scope`, whatever the key. `GET /v1/me` always answers, with the plan and its `limits` (requests, keys, webhooks): read them rather than assume numbers. A `402` `api_plan_required` means the user starts a plan at https://web.chesly.app/api/billing.
-- On Personal or Pro, a `402` `transcription_limit_reached` means this period's transcription minutes are used up: tell the user they come back next period, or that Pro has 3,000 minutes. Starter has no transcription, so even the first voice note gets it: tell the user transcription needs Personal or Pro. Don't retry.
+- On Personal or Pro, a `402` `transcription_limit_reached` means this period's transcription minutes are used up: tell the user they come back next period, or that Pro has 3,000 minutes. Read and Starter have no transcription, so even the first voice note gets it: tell the user transcription needs Personal or Pro. Don't retry.
 
 ## What it does, and doesn't
 
