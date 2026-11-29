@@ -164,6 +164,8 @@ const EVENT_TYPES = ['message.received', 'message.sent', 'message.edited', 'mess
  * setup covers.
  */
 const API_NAMES = new Set([
+  // GET /v1/me's plan, 2026-11-29: when it renews.
+  'renews_at',
   ...Object.keys(TOOLS),
   // Tool inputs and query parameters.
   'per_chat', 'chat_id', 'message_id', 'reply_to', 'media_id', 'idempotency_key', 'account_id', 'updated_since',
@@ -1239,26 +1241,30 @@ test('a_slow_upload_waits_out_the_hold', () => {
 });
 
 // ---------------------------------------------------------------------------------------------
-// Pricing v2: three flat plans, no call metering (R117); Starter came 2026-11-19
+// Pricing v2: four flat plans, no call metering (R117); Starter came 2026-11-19, Read and yearly 2026-11-29
 // ---------------------------------------------------------------------------------------------
 
-/** The three plans, Starter first: everything else is the same on all of them, and calls are counted, never billed. */
+/** The four plans, Read first: everything else is the same on all of them, and calls are counted, never billed. */
 const PLANS = [
-  ['Price', '$20 a month', '$49 a month', '$99 a month'],
-  ['Transcription a period', 'none', '600 minutes', '3,000 minutes'],
-  ['Webhooks', '5', '25', '100'],
-  ['Requests, per key and for all of a user\'s keys together', '5 a second, 300 a minute', '15 a second, 900 a minute', '30 a second, 1,800 a minute'],
-  ['Live event streams per user', '2', '10', '25'],
-  ['Event history', '1 day', '7 days', '30 days'],
-  ['Support', 'email', 'email', 'priority email'],
-  ['Includes', 'no Chesly app plan', 'Chesly Plus', 'Chesly Max'],
-  ['Connected accounts (app caps)', '5, one per app (the free app\'s)', '10, up to 3 per app (Plus\'s)', '50, up to 10 per app'],
+  ['Price', '$10 a month', '$20 a month', '$49 a month', '$99 a month'],
+  ['Yearly', '$100 a year', '$200 a year', '$490 a year', '$990 a year'],
+  ['Sends', 'no: read only', 'yes', 'yes', 'yes'],
+  ['Transcription a month', 'none', 'none', '600 minutes', '3,000 minutes'],
+  ['Webhooks', '5', '5', '25', '100'],
+  ['Requests, per key and for all of a user\'s keys together', '5 a second, 300 a minute', '5 a second, 300 a minute', '15 a second, 900 a minute', '30 a second, 1,800 a minute'],
+  ['Live event streams per user', '2', '2', '10', '25'],
+  ['Event history', '1 day', '1 day', '7 days', '30 days'],
+  ['Support', 'email', 'email', 'email', 'priority email'],
+  ['Includes', 'no Chesly app plan', 'no Chesly app plan', 'Chesly Plus', 'Chesly Max'],
+  ['Connected accounts (app caps)', '5, one per app (the free app\'s)', '5, one per app (the free app\'s)', '10, up to 3 per app (Plus\'s)', '50, up to 10 per app'],
 ];
 
 test('the_plans_are_stated_once_with_their_limits', () => {
   const plans = section(apiReference('rest.md'), 'Plans and billing');
-  assert.match(plans, /^\| \| Starter \| Personal \| Pro \|$/m);
-  for (const [what, starter, personal, pro] of PLANS) assert.ok(plans.includes(`| ${what} | ${starter} | ${personal} | ${pro} |`), what);
+  assert.match(plans, /^\| \| Read \| Starter \| Personal \| Pro \|$/m);
+  for (const [what, read, starter, personal, pro] of PLANS) assert.ok(plans.includes(`| ${what} | ${read} | ${starter} | ${personal} | ${pro} |`), what);
+  // 2026-11-29: Read never writes, whatever the key.
+  assert.match(plans, /On Read, every key acts as read-only/);
   assert.match(plans, /[Cc]alls are counted, never billed/);
   assert.match(plans, /[Ee]very plan allows up to 100 active API keys/, 'keys are a sanity cap, not a plan difference (R124)');
   assert.match(plans, /`key_limit_reached`[^\n]*`webhook_limit_reached`/, 'a downgrade refuses new ones, deletes none');
@@ -1292,7 +1298,8 @@ test('a_downgrade_waits_for_the_period_end', () => {
   // R118, R119: an upgrade applies at once; a downgrade at the period's end, shown in plan.scheduled_change.
   const plans = section(apiReference('rest.md'), 'Plans and billing');
   assert.match(plans, /An upgrade applies at once/);
-  assert.match(plans, /A downgrade applies at the end of the billing period, so its lower limits start then/);
+  // 2026-11-29: so does yearly to monthly.
+  assert.match(plans, /A downgrade, or yearly to monthly, applies at the end of the billing period, so its lower limits start then/);
   assert.match(plans, /`plan\.scheduled_change`/);
   for (const file of copyFiles()) assert.doesNotMatch(read(file), /[Ss]witching plans changes the request limits at once/, file);
 });

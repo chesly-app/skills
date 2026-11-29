@@ -276,22 +276,26 @@ Past a limit: `429` with `Retry-After`. More keys separate agents, but never add
 
 Three flat plans, with the same API: reads, sends, events, webhooks, the CLI and MCP, on every connected account. They differ in limits and support:
 
-| | Starter | Personal | Pro |
-|---|---|---|---|
-| Price | $20 a month | $49 a month | $99 a month |
-| Transcription a period | none | 600 minutes | 3,000 minutes |
-| Webhooks | 5 | 25 | 100 |
-| Requests, per key and for all of a user's keys together | 5 a second, 300 a minute | 15 a second, 900 a minute | 30 a second, 1,800 a minute |
-| Live event streams per user | 2 | 10 | 25 |
-| Event history | 1 day | 7 days | 30 days |
-| Support | email | email | priority email |
-| Includes | no Chesly app plan | Chesly Plus | Chesly Max |
-| Connected accounts (app caps) | 5, one per app (the free app's) | 10, up to 3 per app (Plus's) | 50, up to 10 per app |
+| | Read | Starter | Personal | Pro |
+|---|---|---|---|---|
+| Price | $10 a month | $20 a month | $49 a month | $99 a month |
+| Yearly | $100 a year | $200 a year | $490 a year | $990 a year |
+| Sends | no: read only | yes | yes | yes |
+| Transcription a month | none | none | 600 minutes | 3,000 minutes |
+| Webhooks | 5 | 5 | 25 | 100 |
+| Requests, per key and for all of a user's keys together | 5 a second, 300 a minute | 5 a second, 300 a minute | 15 a second, 900 a minute | 30 a second, 1,800 a minute |
+| Live event streams per user | 2 | 2 | 10 | 25 |
+| Event history | 1 day | 1 day | 7 days | 30 days |
+| Support | email | email | email | priority email |
+| Includes | no Chesly app plan | no Chesly app plan | Chesly Plus | Chesly Max |
+| Connected accounts (app caps) | 5, one per app (the free app's) | 5, one per app (the free app's) | 10, up to 3 per app (Plus's) | 50, up to 10 per app |
+
+On Read, every key acts as read-only: a write answers `403` `insufficient_scope`, and the MCP server lists its read tools only. Yearly costs 10 months' price; transcription minutes stay a month's.
 
 Every plan allows up to 100 active API keys: a cap against runaway scripts, not a plan difference, since a user's keys share the request limits.
 
 - Calls are counted, never billed: `plan.calls_this_period` in `GET /v1/me` shows them.
-- `plan` in `GET /v1/me` says which plan it is (`starter`, `personal` or `pro`), its status and its period, and `limits` has its numbers. Read them rather than assume.
+- `plan` in `GET /v1/me` says which plan it is (`read`, `starter`, `personal` or `pro`), monthly or yearly (`interval`), its status, when it renews (`renews_at`) and the period its usage counts in, and `limits` has its numbers. Read them rather than assume.
 - Each plan starts with a 7-day trial, with a card and the plan's full limits.
-- An upgrade applies at once. A downgrade applies at the end of the billing period, so its lower limits start then; until then `plan.scheduled_change` shows it (`{ plan, at }`, or `null` when nothing is waiting). A downgrade deletes nothing, but a new key or webhook past the plan's limit is refused (`key_limit_reached`, `webhook_limit_reached`).
+- An upgrade applies at once. A downgrade, or yearly to monthly, applies at the end of the billing period, so its lower limits start then; until then `plan.scheduled_change` shows it (`{ plan, at }`, or `null` when nothing is waiting). A downgrade deletes nothing, but a new key or webhook past the plan's limit is refused (`key_limit_reached`, `webhook_limit_reached`).
 - `402` `api_plan_required` means there is no plan. The user buys, switches and manages it at https://web.chesly.app/api/billing.

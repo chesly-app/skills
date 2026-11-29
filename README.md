@@ -9,7 +9,7 @@ Agent skills for [Chesly](https://agents.chesly.app). With them, your agent read
 
 ## Install
 
-You need the Chesly app with at least one account connected, and an API plan: Starter ($20 a month), Personal ($49) or Pro ($99), which differ in limits and support. Each starts with a 7-day trial at [web.chesly.app/api/billing](https://web.chesly.app/api/billing).
+You need the Chesly app with at least one account connected, and an API plan: Read ($10 a month, read only), Starter ($20), Personal ($49) or Pro ($99), monthly or yearly (10× monthly), which differ in limits and support. Each starts with a 7-day trial at [web.chesly.app/api/billing](https://web.chesly.app/api/billing).
 
 ### Any agent
 
