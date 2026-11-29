@@ -1301,6 +1301,8 @@ test('a_downgrade_waits_for_the_period_end', () => {
   // 2026-11-29: so does yearly to monthly.
   assert.match(plans, /A downgrade, or yearly to monthly, applies at the end of the billing period, so its lower limits start then/);
   assert.match(plans, /`plan\.scheduled_change`/);
+  // Its shape names how often the plan bills after the change, so yearly to monthly on one plan shows.
+  assert.match(plans, /`\{ plan, interval, at \}`/);
   for (const file of copyFiles()) assert.doesNotMatch(read(file), /[Ss]witching plans changes the request limits at once/, file);
 });
 
