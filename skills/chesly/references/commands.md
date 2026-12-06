@@ -52,7 +52,7 @@ A read-only key (scope `read`) can read, search and watch, but not send, edit or
 | `chesly chats --network <name>`, `chesly catchup --network <name>`, `chesly search <query> --network <name>` | Only that network. These lists leave email out unless the network is `email`. (Wave 2) |
 | `chesly read <chat> --network <name>` | Looks the chat name up on that network only, such as an email thread by its subject. (Wave 2) |
 
-A chat has `id`, `account_id`, `network`, `name`, `type` (`dm` or `group`), `unread_count`, `last_message_at`, `is_archived`, `is_pinned`, `is_muted`, `is_message_request` and `member_count`.
+A chat has `id`, `account_id`, `network`, `name`, `type` (`dm` or `group`), `unread_count`, `is_marked_unread`, `last_message_at`, `is_archived`, `is_pinned`, `is_muted`, `is_message_request` and `member_count`.
 
 A message has `id` (`msg_…`), `chat_id`, `sender` (`name`, `is_me`), `text`, `truncated`, `type` (`text`, `image`, `video`, `audio`, `file` or `other`), `media` (`id`, `mime_type`, `file_name`), `sent_at`, `edited`, `deleted`, `reply_to` and `delivery`. Text is cut at 4,000 characters, and `truncated` says so. An email message also has `email` (`subject`, `from`, `to`, `cc`, and `attachments`, each with `id`, `file_name`, `mime_type` and `size`).
 

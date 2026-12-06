@@ -173,7 +173,7 @@ const API_NAMES = new Set([
   // Fields: get_media's and create_upload's answers.
   'download_expires_at', 'upload_url', 'expires_at', 'max_bytes',
   // Fields: accounts, chats, messages and pages.
-  'display_name', 'connected_at', 'unread_count', 'last_message_at', 'is_archived', 'is_pinned', 'is_muted',
+  'display_name', 'connected_at', 'unread_count', 'is_marked_unread', 'last_message_at', 'is_archived', 'is_pinned', 'is_muted',
   'is_message_request', 'member_count', 'is_me', 'sent_at', 'mime_type', 'file_name', 'next_cursor', 'has_more',
   'chat_name', 'receipt_sent',
   // Fields: GET /v1/me, its plan (PlanSummary v2) and its limits.
