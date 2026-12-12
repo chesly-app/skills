@@ -70,7 +70,7 @@ const EXIT_CODES = [
   '| 3 | not signed in (no key, a malformed one, or the key was rejected) |',
   '| 4 | not found (an unknown chat, message, file, webhook or key, or a name that matches no chat), or ambiguous (a name that matches several) |',
   '| 5 | not final, come back to it: rate limited (a 429: too many requests, a send cap, uploads held after a slow one, or too many open event streams), a request that took too long to arrive (a 408, such as an upload\'s `upload_timeout`), briefly unavailable (a 502, 503 or 504, from the API or a gateway), a first attempt still running (a 409 `idempotency_in_progress`), or a send the network didn\'t confirm (`delivery_unconfirmed`: check the chat before you send it again). `retry_after` says when, if the answer has it |',
-  '| 6 | payment required: the account needs an API plan, or this period\'s transcription minutes are used up (Starter has none) |',
+  '| 6 | payment required. The account needs an API plan, or transcription needs Personal or Pro with minutes remaining this month. |',
 ];
 
 /** The codes the CLI raises itself, and its warnings, as its errors export lists them (`LOCAL_ERROR_CODES`, `LOCAL_WARNING_CODES`). */
@@ -83,11 +83,11 @@ const CLI_ERROR_CODES = ['access_denied', 'ambiguous_chat', 'chat_not_found', 'c
 const CLI_WARNING_CODES = ['delivery_wait_failed', 'env_key_set', 'event_too_large', 'events_expired', 'invalid_event',
   'key_details_unavailable', 'key_still_active', 'reconnecting'];
 
-/** The networks, as people name them and as the API does (`network`, `--network`); the references add the two coming soon. */
-const NETWORK_NAMES = ['WhatsApp', 'iMessage', 'Instagram', 'Messenger', 'Telegram', 'Signal', 'LINE', 'Discord', 'Slack',
-  'LinkedIn', 'X', 'Reddit', 'Google Messages', 'Google Chat', 'Grok Bot', 'OpenAI Dots', 'Muse', 'email'];
-const NETWORK_IDS = ['whatsapp', 'imessage', 'instagram', 'messenger', 'telegram', 'signal', 'line', 'discord', 'slack',
-  'linkedin', 'twitter', 'reddit', 'gmessages', 'googlechat', 'grokbot', 'chatgptdots', 'muse', 'tiktok', 'wechat', 'email'];
+/** The network names people see and the identifiers the API accepts. */
+const NETWORK_NAMES = ['WhatsApp', 'iMessage', 'Instagram', 'Messenger', 'Telegram', 'Signal', 'LINE', 'WeChat', 'Discord', 'Slack',
+  'LinkedIn', 'X', 'Reddit', 'TikTok', 'Snapchat', 'Google Messages', 'Google Chat', 'Grok Bot', 'OpenAI Dots', 'Muse', 'email'];
+const NETWORK_IDS = ['whatsapp', 'imessage', 'instagram', 'messenger', 'telegram', 'signal', 'line', 'wechat', 'discord', 'slack',
+  'linkedin', 'twitter', 'reddit', 'tiktok', 'snapchat', 'gmessages', 'googlechat', 'grokbot', 'chatgptdots', 'muse', 'email'];
 
 /**
  * The REST API's endpoints, each with the wave that brings it. 3 is editing and deleting a message
@@ -1246,8 +1246,8 @@ test('a_slow_upload_waits_out_the_hold', () => {
 
 /** The four plans, Read first: everything else is the same on all of them, and calls are counted, never billed. */
 const PLANS = [
-  ['Price', '$10 a month', '$20 a month', '$49 a month', '$99 a month'],
-  ['Yearly', '$100 a year', '$200 a year', '$490 a year', '$990 a year'],
+  ['Monthly (USD, before tax)', '$10', '$20', '$49', '$99'],
+  ['Yearly (USD, before tax)', '$100', '$200', '$490', '$990'],
   ['Sends', 'no: read only', 'yes', 'yes', 'yes'],
   ['Transcription a month', 'none', 'none', '600 minutes', '3,000 minutes'],
   ['Webhooks', '5', '5', '25', '100'],
@@ -1256,7 +1256,7 @@ const PLANS = [
   ['Event history', '1 day', '1 day', '7 days', '30 days'],
   ['Support', 'email', 'email', 'email', 'priority email'],
   ['Includes', 'no Chesly app plan', 'no Chesly app plan', 'Chesly Plus', 'Chesly Max'],
-  ['Connected accounts (app caps)', '5, one per app (the free app\'s)', '5, one per app (the free app\'s)', '10, up to 3 per app (Plus\'s)', '50, up to 10 per app'],
+  ['Connected accounts (app caps)', '5, one per network', '5, one per network', '10, up to 3 per network', '50, up to 10 per network'],
 ];
 
 test('the_plans_are_stated_once_with_their_limits', () => {
@@ -1264,7 +1264,7 @@ test('the_plans_are_stated_once_with_their_limits', () => {
   assert.match(plans, /^\| \| Read \| Starter \| Personal \| Pro \|$/m);
   for (const [what, read, starter, personal, pro] of PLANS) assert.ok(plans.includes(`| ${what} | ${read} | ${starter} | ${personal} | ${pro} |`), what);
   // 2026-11-29: Read never writes, whatever the key.
-  assert.match(plans, /On Read, every key acts as read-only/);
+  assert.match(plans, /On Read, every key has read-only access/);
   assert.match(plans, /[Cc]alls are counted, never billed/);
   assert.match(plans, /[Ee]very plan allows up to 100 active API keys/, 'keys are a sanity cap, not a plan difference (R124)');
   assert.match(plans, /`key_limit_reached`[^\n]*`webhook_limit_reached`/, 'a downgrade refuses new ones, deletes none');

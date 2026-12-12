@@ -70,7 +70,7 @@ A chat has `id`, `account_id`, `network`, `name`, `type` (`dm` or `group`), `unr
 
 ## Filters, networks and email (Wave 2)
 
-- `network` keeps `GET /v1/chats`, `GET /v1/catch_up`, `GET /v1/messages?since=` and `GET /v1/messages/search` to one network. The names: `whatsapp`, `imessage`, `instagram`, `messenger`, `telegram`, `signal`, `line`, `discord`, `slack`, `linkedin`, `twitter` (X), `reddit`, `gmessages` (Google Messages), `googlechat` (Google Chat), `grokbot` (Grok Bot), `chatgptdots` (OpenAI Dots), `muse` and `email`. `tiktok` and `wechat` are coming soon: only accounts that can connect them have chats there.
+- `network` keeps `GET /v1/chats`, `GET /v1/catch_up`, `GET /v1/messages?since=` and `GET /v1/messages/search` to one network. It takes `whatsapp`, `imessage`, `instagram`, `messenger`, `telegram`, `signal`, `line`, `wechat`, `discord`, `slack`, `linkedin`, `twitter` (X), `reddit`, `tiktok`, `snapchat`, `gmessages` (Google Messages), `googlechat` (Google Chat), `grokbot` (Grok Bot), `chatgptdots` (OpenAI Dots), `muse` or `email`.
 - Email is opt-in: those lists leave it out unless `network=email`, or `account_id` names an email account. An email chat or message is always reachable by its ID. An email read answers `409` `account_reconnect_required` when its account needs the user to reconnect it in the Chesly app. Don't retry. An email thread's `name` is its subject, and an email message also has `email` (`subject`, `from`, `to`, `cc`, `attachments`).
 - `updated_since` on `GET /v1/chats` keeps the chats whose `last_message_at` is at or after it.
 - `before` and `after` on `GET /v1/chats/{chat_id}/messages` keep the messages sent before or after those times, still newest first.
@@ -278,8 +278,8 @@ Four flat plans, with the same API: reads, events, webhooks, the CLI and MCP, on
 
 | | Read | Starter | Personal | Pro |
 |---|---|---|---|---|
-| Price | $10 a month | $20 a month | $49 a month | $99 a month |
-| Yearly | $100 a year | $200 a year | $490 a year | $990 a year |
+| Monthly (USD, before tax) | $10 | $20 | $49 | $99 |
+| Yearly (USD, before tax) | $100 | $200 | $490 | $990 |
 | Sends | no: read only | yes | yes | yes |
 | Transcription a month | none | none | 600 minutes | 3,000 minutes |
 | Webhooks | 5 | 5 | 25 | 100 |
@@ -288,14 +288,14 @@ Four flat plans, with the same API: reads, events, webhooks, the CLI and MCP, on
 | Event history | 1 day | 1 day | 7 days | 30 days |
 | Support | email | email | email | priority email |
 | Includes | no Chesly app plan | no Chesly app plan | Chesly Plus | Chesly Max |
-| Connected accounts (app caps) | 5, one per app (the free app's) | 5, one per app (the free app's) | 10, up to 3 per app (Plus's) | 50, up to 10 per app |
+| Connected accounts (app caps) | 5, one per network | 5, one per network | 10, up to 3 per network | 50, up to 10 per network |
 
-On Read, every key acts as read-only: a write answers `403` `insufficient_scope`, and the MCP server lists its read tools only. Yearly costs 10 months' price; transcription minutes stay a month's.
+On Read, every key has read-only access. A write answers `403` `insufficient_scope`, and the MCP server lists only the read tools. Yearly costs 10 months' price, and transcription limits still reset monthly. See the [pricing page](https://agents.chesly.app/pricing) for local prices.
 
 Every plan allows up to 100 active API keys: a cap against runaway scripts, not a plan difference, since a user's keys share the request limits.
 
 - Calls are counted, never billed: `plan.calls_this_period` in `GET /v1/me` shows them.
 - `plan` in `GET /v1/me` says which plan it is (`read`, `starter`, `personal` or `pro`), monthly or yearly (`interval`), its status, when it renews (`renews_at`) and the period its usage counts in, and `limits` has its numbers. Read them rather than assume.
-- Each plan starts with a 7-day trial, with a card and the plan's full limits.
+- Each account gets one 7-day trial with the chosen plan's limits. A card is required.
 - An upgrade applies at once. A downgrade, or yearly to monthly, applies at the end of the billing period, so its lower limits start then; until then `plan.scheduled_change` shows it (`{ plan, interval, at }`: the plan and how often it bills after the change, or `null` when nothing is waiting). A downgrade deletes nothing, but a new key or webhook past the plan's limit is refused (`key_limit_reached`, `webhook_limit_reached`).
 - `402` `api_plan_required` means there is no plan. The user buys, switches and manages it at https://web.chesly.app/api/billing.

@@ -1,6 +1,6 @@
 # Chesly skills
 
-Agent skills for [Chesly](https://agents.chesly.app). With them, your agent reads, searches, watches and answers your messages on WhatsApp, iMessage, Instagram, Messenger, Telegram, Signal, LINE, Discord, Slack, LinkedIn, X, Reddit, Google Messages, Google Chat, Grok Bot, OpenAI Dots, Muse and email: the accounts you connected in the Chesly app. It can also edit or delete a message you sent from Chesly, within the network's time limits.
+Agent skills for [Chesly](https://agents.chesly.app). With them, your agent reads, searches, watches and answers messages from accounts you connected in the Chesly app. That includes WhatsApp, iMessage, Instagram, Messenger, Telegram, Signal, LINE, WeChat, Discord, Slack, LinkedIn, X, Reddit, TikTok, Snapchat, Google Messages, Google Chat, Grok Bot, OpenAI Dots, Muse and email. Where the network supports it, the agent can edit a message you sent from Chesly or delete one you sent from Chesly or the network's own app.
 
 | Skill | What your agent learns |
 |---|---|
@@ -9,7 +9,7 @@ Agent skills for [Chesly](https://agents.chesly.app). With them, your agent read
 
 ## Install
 
-You need the Chesly app with at least one account connected, and an API plan: Read ($10 a month, read only), Starter ($20), Personal ($49) or Pro ($99), monthly or yearly (10× monthly), which differ in limits and support. Each starts with a 7-day trial at [web.chesly.app/api/billing](https://web.chesly.app/api/billing).
+Connect at least one account in the Chesly app and choose a monthly or yearly API plan. Read gives your agent read-only access. Choose Starter, Personal or Pro if you want it to send messages. Compare plans on the [pricing page](https://agents.chesly.app/pricing) and start your 7-day trial in [API billing](https://web.chesly.app/api/billing).
 
 ### Any agent
 
