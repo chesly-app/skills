@@ -288,7 +288,7 @@ Four flat plans, with the same API: reads, events, webhooks, the CLI and MCP, on
 | Event history | 1 day | 1 day | 7 days | 30 days |
 | Support | email | email | email | priority email |
 | Includes | no Chesly app plan | no Chesly app plan | Chesly Plus | Chesly Max |
-| Connected accounts (app caps) | 5, one per network | 5, one per network | 10, up to 3 per network | 50, up to 10 per network |
+| Connected accounts (app caps) | 5, one per network | 5, one per network | 10 chat accounts, up to 3 per network, and 10 email accounts | 50 chat accounts, up to 10 per network, and 50 email accounts |
 
 On Read, every key has read-only access. A write answers `403` `insufficient_scope`, and the MCP server lists only the read tools. Yearly costs 10 months' price, and transcription limits still reset monthly. See the [pricing page](https://agents.chesly.app/pricing) for local prices.
 

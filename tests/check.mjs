@@ -1256,7 +1256,8 @@ const PLANS = [
   ['Event history', '1 day', '1 day', '7 days', '30 days'],
   ['Support', 'email', 'email', 'email', 'priority email'],
   ['Includes', 'no Chesly app plan', 'no Chesly app plan', 'Chesly Plus', 'Chesly Max'],
-  ['Connected accounts (app caps)', '5, one per network', '5, one per network', '10, up to 3 per network', '50, up to 10 per network'],
+  // Personal and Pro count email accounts apart from chat accounts. Read and Starter keep Free's 5 accounts in all, email included.
+  ['Connected accounts (app caps)', '5, one per network', '5, one per network', '10 chat accounts, up to 3 per network, and 10 email accounts', '50 chat accounts, up to 10 per network, and 50 email accounts'],
 ];
 
 test('the_plans_are_stated_once_with_their_limits', () => {
