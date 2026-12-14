@@ -64,6 +64,7 @@ None of them count as calls, and any key, read-only included, can read them. Cre
 | `account.needs_attention` | An account needs the user, in the Chesly app | `account` |
 | `reaction.added` | A reaction is added to a message | `message_id`, `chat_id`, and `reaction` (`key`, and `sender` with `name` and `is_me`) |
 | `reaction.removed` | A reaction is taken back | The same |
+| `call.ringing`, `call.answered`, `call.ended` | A voice call placed through the API rings, is answered or ends | The call: `id`, `chat_id`, `state`, `end_reason` and the rest of [its fields](rest.md#voice-calls) |
 
 Email events (`message.received` and `message.sent`) come only when the filter names `email`.
 

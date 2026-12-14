@@ -135,7 +135,7 @@ Names are looked up among chat networks only. To find an email thread by its sub
 | `chesly watch [--chat <chat>] [--account <acct_id>] [--types <a,b>] [--networks <a,b>] [--after <evt_id>]` | Streams the user's events as they happen, one JSON object a line, until stopped. (Wave 2) |
 
 - Each line is an event: `id` (`evt_…`), `type`, `timestamp` and `data`.
-- The types: `message.received`, `message.sent` (the user's own, from any device), `message.edited`, `message.deleted`, `message.delivery_failed`, `chat.created`, `chat.updated`, `chat.read`, `account.connected`, `account.disconnected`, `account.needs_attention`, `reaction.added` and `reaction.removed`.
+- The types: `message.received`, `message.sent` (the user's own, from any device), `message.edited`, `message.deleted`, `message.delivery_failed`, `chat.created`, `chat.updated`, `chat.read`, `account.connected`, `account.disconnected`, `account.needs_attention`, `reaction.added`, `reaction.removed`, and for voice calls placed through the API, `call.ringing`, `call.answered` and `call.ended`.
 - For `message.received`, `message.sent` and `message.edited`, `data` holds `message` and `chat` (`id`, `name`, `network`, `type`).
 - Without `--after`, the stream starts with new events. It reconnects by itself after a drop and resumes after the last event it printed. To resume after a restart, pass `--after` with the last `id` you handled. Events are kept for the plan's event history (`limits.event_retention_days`: 1, 7 or 30 days); an older resume point gets `410` `events_expired`, and `chesly watch` starts again from now, with an `events_expired` warning.
 - The same event can arrive twice: skip an `id` you have seen.

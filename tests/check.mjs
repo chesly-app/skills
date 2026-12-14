@@ -91,8 +91,8 @@ const NETWORK_IDS = ['whatsapp', 'imessage', 'instagram', 'messenger', 'telegram
 
 /**
  * The REST API's endpoints, each with the wave that brings it. 3 is editing and deleting a message
- * the user sent (2026-11-15) and 4 is files (2026-11-23): the one-time links MCP's get_media and
- * create_upload hand out. The API reference marks neither.
+ * the user sent (2026-11-15), 4 is files (2026-11-23): the one-time links MCP's get_media and
+ * create_upload hand out, and 5 is voice calls (2026-12-14). The API reference marks none of them.
  */
 const ENDPOINTS = {
   'GET /v1/me': 1,
@@ -127,6 +127,11 @@ const ENDPOINTS = {
   'GET /v1/keys': 2,
   'DELETE /v1/keys/{key_id}': 2,
   'GET /v1/openapi.json': 2,
+  'POST /v1/chats/{chat_id}/calls': 5,
+  'GET /v1/calls/{id}': 5,
+  'POST /v1/calls/{id}/hangup': 5,
+  'POST /v1/calls/{id}/media-ticket': 5,
+  'GET /v1/calls/{id}/transcript': 5,
 };
 
 /** The MCP server's tools: the wave that brings each (3 and 4, unmarked, as for ENDPOINTS), and whether a read-only key sees it. */
@@ -156,7 +161,7 @@ const TOOL_SHAPE = /^(list|get|send|search|read|mark|find|transcribe|catch|creat
 /** The event catalog. */
 const EVENT_TYPES = ['message.received', 'message.sent', 'message.edited', 'message.deleted', 'message.delivery_failed',
   'chat.created', 'chat.updated', 'chat.read', 'account.connected', 'account.disconnected', 'account.needs_attention',
-  'reaction.added', 'reaction.removed'];
+  'reaction.added', 'reaction.removed', 'call.ringing', 'call.answered', 'call.ended'];
 
 /**
  * Every snake_case name a skill may write: the tools and their inputs, query parameters, the
@@ -185,6 +190,9 @@ const API_NAMES = new Set([
   'previous_secret_expires_at', 'delivery_id', 'event_id', 'event_type', 'next_attempt_at', 'last_attempt_at',
   'last_status_code', 'last_error', 'last_response_excerpt', 'delivered_at', 'duration_seconds', 'created_via',
   'last_used_at', 'request_id', 'retry_after',
+  // Fields and values: voice calls (2026-12-14), their transcripts, and GET /v1/me's call minutes.
+  'end_reason', 'answered_at', 'ended_at', 'start_ms', 'end_ms', 'not_started', 'voice_call_seconds_this_period',
+  'voice_call_seconds_included', 'local_hangup', 'peer_hangup', 'no_answer', 'media_lost', 'time_limit', 'access_revoked',
   // chesly login's answers: --no-wait (the device flow), --wait, and a login that keeps a working key.
   'verification_uri_complete', 'user_code', 'expires_in', 'signed_in', 'already_signed_in', 'stored_in',
   // Values: an account's status, a plan's status, why a webhook is off.
@@ -199,7 +207,8 @@ const API_NAMES = new Set([
   'key_not_found', 'key_limit_reached', 'api_plan_required', 'transcription_limit_reached', 'plan_unavailable',
   'already_subscribed', 'terms_changed', 'email_send_failed', 'account_reconnect_required', 'api_paused',
   'payload_too_large', 'upload_timeout', 'message_not_editable', 'message_not_deletable', 'file_url_invalid',
-  'file_fetch_failed', 'link_not_found',
+  'file_fetch_failed', 'link_not_found', 'calls_unavailable', 'call_minutes_exhausted', 'call_not_found', 'call_in_progress',
+  'call_ended', 'transcript_not_found',
   // Error and warning codes: the CLI's own, and a delivery's (a sent email's some_recipients_rejected included).
   ...CLI_ERROR_CODES, ...CLI_WARNING_CODES, 'network_rejected', 'not_logged_in', 'rate_limited_by_network',
   'some_recipients_rejected',

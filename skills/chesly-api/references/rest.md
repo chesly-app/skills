@@ -17,6 +17,7 @@ Rows and sections marked (Wave 2) arrive with the API's second wave.
 - [Files](#files)
 - [Editing and deleting](#editing-and-deleting)
 - [Contacts and transcripts (Wave 2)](#contacts-and-transcripts-wave-2)
+- [Voice calls](#voice-calls)
 - [Limits](#limits)
 - [Plans and billing](#plans-and-billing)
 
@@ -53,6 +54,8 @@ curl https://api.chesly.app/v1/me -H "Authorization: Bearer $CHESLY_API_KEY"
 | `PATCH /v1/messages/{message_id}`, `DELETE /v1/messages/{message_id}` | Edits the text of a message the user sent from Chesly, or deletes any message the user sent, for everyone in the chat. See [Editing and deleting](#editing-and-deleting). |
 | `GET /v1/contacts` | The people of the user's direct chats, by name. (Wave 2) |
 | `POST /v1/messages/{message_id}/transcript` | A voice note as text. (Wave 2) |
+| `POST /v1/chats/{chat_id}/calls` | Calls the person of a WhatsApp, Telegram or Signal direct chat. See [Voice calls](#voice-calls). |
+| `GET /v1/calls/{id}`, `POST /v1/calls/{id}/hangup`, `POST /v1/calls/{id}/media-ticket`, `GET /v1/calls/{id}/transcript` | A voice call: its state, hanging up, a one-time ticket for its audio WebSocket, and its transcript. See [Voice calls](#voice-calls). |
 | `GET /v1/events`, `GET /v1/events/stream` | The event log, polled or streamed: [events-and-webhooks.md](events-and-webhooks.md). (Wave 2) |
 | `GET /v1/webhooks`, `POST /v1/webhooks`, `GET /v1/webhooks/{id}`, `PATCH /v1/webhooks/{id}`, `DELETE /v1/webhooks/{id}` | Webhooks: [events-and-webhooks.md](events-and-webhooks.md#webhooks). (Wave 2) |
 | `POST /v1/webhooks/{id}/rotate_secret`, `POST /v1/webhooks/{id}/test`, `GET /v1/webhooks/{id}/deliveries` | A webhook's new secret, a test delivery, and its delivery log. (Wave 2) |
@@ -256,6 +259,20 @@ curl -X DELETE https://api.chesly.app/v1/messages/<msg_id> \
 - `POST /v1/messages/{message_id}/transcript` answers `{ message_id, text, language, duration_seconds, cached }`. It needs a full-access key and uses the plan's transcription minutes: `plan.transcription_seconds_this_period` of `plan.transcription_seconds_included` in `GET /v1/me`. The same voice note again uses none (`cached` is true). A message that isn't a voice note is `400` `not_a_voice_note`; while transcription is down, `503` `transcription_unavailable`.
 - Past the period's minutes on Personal or Pro, it is `402` `transcription_limit_reached` until the next period: tell the user they come back then, or that Pro has 3,000 minutes. Read and Starter have no transcription (`plan.transcription_seconds_included` is 0), so even the first voice note gets it: tell the user transcription needs Personal or Pro. Don't retry.
 
+## Voice calls
+
+On Personal or Pro, a full-access key with **Calls** turned on at https://web.chesly.app/api/keys can call the person of a direct chat the user already has on WhatsApp, Telegram or Signal, and talk over a WebSocket. Any other key gets `403` `insufficient_scope`, and Read and Starter get `402` `api_plan_required`. Groups can't be called (`400` `unsupported_chat`), nor message requests (`409` `message_request`). A user has one call at a time (`409` `call_in_progress`), and a call belongs to the key that placed it: another key gets `404` `call_not_found`.
+
+1. `POST /v1/chats/{chat_id}/calls` with an `Idempotency-Key` and, to allow a transcript, `{"transcription": true}`. It answers `202` with the call: `id` (a UUID), `chat_id`, `account_id`, `network`, `state` (`dialing`, `ringing`, `answered` or `ended`), `end_reason`, `created_at`, `answered_at`, `ended_at`, `duration_seconds` and `transcription`.
+2. At once, `POST /v1/calls/{id}/media-ticket` answers `url`, `ticket` and `expires_at`. Open a WebSocket to `url` with `Authorization: Bearer <ticket>`: a ticket works once, within 60 seconds. Audio that isn't open within 30 seconds of dialing, or stays closed for more than 10, ends the call with `media_lost`; reconnect within those 10 seconds with a new ticket. A ticket for an ended call is `409` `call_ended`.
+3. After the text message `{"type":"media.ready"}`, audio goes both ways as binary messages of exactly 960 bytes: 20 ms of 24 kHz mono 16-bit little-endian PCM, with no header, one every 20 ms while the agent speaks. `{"type":"clear"}` drops the speech still queued when the person talks over the agent, and `{"type":"cleared"}` confirms it.
+4. `POST /v1/calls/{id}/hangup` ends the call. `GET /v1/calls/{id}` reads it, and `call.ringing`, `call.answered` and `call.ended` arrive as events whose `data` is the call.
+
+- `end_reason` is `local_hangup`, `peer_hangup`, `declined`, `busy`, `no_answer` (2 minutes of ringing), `cancelled`, `media_lost`, `time_limit` (15 minutes after the answer), `call_minutes_exhausted`, `access_revoked` or `failed`.
+- A transcript needs a call dialed with `transcription: true`, and starts only when the agent sends `{"type":"transcription.start"}` over the WebSocket: send it once the other person agrees to be transcribed, never before. After the call, `GET /v1/calls/{id}/transcript` answers `status` (`pending`, `completed`, `partial`, `failed` or `not_started`) and `segments`, each with `speaker` (`agent` or `peer`), `start_ms`, `end_ms` and `text`. It uses the plan's transcription minutes and is kept for 30 days. A call dialed without one answers `404` `transcript_not_found`.
+- Personal includes 60 connected minutes a month for all of a user's keys. Past them, a call in progress ends, and a new one is `402` `call_minutes_exhausted` until the next month: tell the user, or that Pro has no monthly limit. Don't retry. `plan.voice_call_seconds_this_period` and `plan.voice_call_seconds_included` in `GET /v1/me` show where the user stands.
+- `503` `calls_unavailable` means calling is paused: wait for `Retry-After`.
+
 ## Limits
 
 | Limit | Value |
@@ -282,6 +299,7 @@ Four flat plans, with the same API: reads, events, webhooks, the CLI and MCP, on
 | Yearly (USD, before tax) | $100 | $200 | $490 | $990 |
 | Sends | no: read only | yes | yes | yes |
 | Transcription a month | none | none | 600 minutes | 3,000 minutes |
+| Voice calls a month | none | none | 60 minutes | no monthly limit |
 | Webhooks | 5 | 5 | 25 | 100 |
 | Requests, per key and for all of a user's keys together | 5 a second, 300 a minute | 5 a second, 300 a minute | 15 a second, 900 a minute | 30 a second, 1,800 a minute |
 | Live event streams per user | 2 | 2 | 10 | 25 |
