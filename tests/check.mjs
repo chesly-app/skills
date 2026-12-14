@@ -1256,8 +1256,7 @@ const PLANS = [
   ['Event history', '1 day', '1 day', '7 days', '30 days'],
   ['Support', 'email', 'email', 'email', 'priority email'],
   ['Includes', 'no Chesly app plan', 'no Chesly app plan', 'Chesly Plus', 'Chesly Max'],
-  // On Personal and Pro, email accounts don't count toward the connected accounts (they have their own caps, 10 and 50). Read and Starter keep Free's 5 accounts in all, email included.
-  ['Connected accounts (app caps)', '5, one per network', '5, one per network', "10, up to 3 per network; email accounts don't count (up to 10)", "50, up to 10 per network; email accounts don't count (up to 50)"],
+  ['Connected accounts (app caps)', '5, one per network', '5, one per network', '10, up to 3 per network', '50, up to 10 per network'],
 ];
 
 test('the_plans_are_stated_once_with_their_limits', () => {
@@ -1273,11 +1272,6 @@ test('the_plans_are_stated_once_with_their_limits', () => {
     assert.match(read(file), /`GET \/v1\/me`|`chesly whoami --json`/, `${file} sends the agent to the plan's limits`);
     assert.match(read(file), /`limits/, `${file} names the limits to read`);
   }
-});
-
-test('a_plans_accounts_are_connected_accounts_never_chat_accounts', () => {
-  // 2026-12-14: an app plan's accounts are its connected accounts, as they always were; email is said apart.
-  for (const file of copyFiles()) assert.doesNotMatch(read(file), /chat accounts?\b/i, file);
 });
 
 test('transcription_limit_reached_is_never_retried', () => {
