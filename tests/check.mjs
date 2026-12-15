@@ -182,8 +182,8 @@ const API_NAMES = new Set([
   'is_message_request', 'member_count', 'is_me', 'sent_at', 'mime_type', 'file_name', 'next_cursor', 'has_more',
   'chat_name', 'receipt_sent',
   // Fields: GET /v1/me, its plan (PlanSummary v2) and its limits.
-  'api_version', 'requests_per_second', 'requests_per_minute', 'api_keys', 'event_streams', 'per_hour', 'per_day',
-  'used_last_hour', 'used_last_day', 'period_start', 'period_end', 'trial_ends_at', 'cancel_at', 'calls_this_period',
+  'api_version', 'requests_per_second', 'requests_per_minute', 'api_keys', 'event_streams', 'per_minute', 'per_hour', 'per_day',
+  'used_last_minute', 'used_last_hour', 'used_last_day', 'period_start', 'period_end', 'trial_ends_at', 'cancel_at', 'calls_this_period',
   'transcription_seconds_this_period', 'transcription_seconds_included', 'scheduled_change', 'event_retention_days',
   // Fields: delivery, events, webhooks and their deliveries, contacts, transcripts, keys and problems.
   'updated_at', 'created_at', 'last_read_message_id', 'event_types', 'disabled_reason', 'failing_since',
@@ -1257,7 +1257,8 @@ test('a_slow_upload_waits_out_the_hold', () => {
 const PLANS = [
   ['Monthly (USD, before tax)', '$10', '$20', '$49', '$99'],
   ['Yearly (USD, before tax)', '$100', '$200', '$490', '$990'],
-  ['Sends', 'no: read only', 'yes', 'yes', 'yes'],
+  // 2026-12-15: each account's sends follow the plan.
+  ['Sends, per account', 'no: read only', '60 an hour, 300 a day', '300 an hour, 2,000 a day', '600 an hour, 5,000 a day'],
   ['Transcription a month', 'none', 'none', '600 minutes', '3,000 minutes'],
   ['Webhooks', '5', '5', '25', '100'],
   ['Requests, per key and for all of a user\'s keys together', '5 a second, 300 a minute', '5 a second, 300 a minute', '15 a second, 900 a minute', '30 a second, 1,800 a minute'],
@@ -1274,6 +1275,8 @@ test('the_plans_are_stated_once_with_their_limits', () => {
   for (const [what, read, starter, personal, pro] of PLANS) assert.ok(plans.includes(`| ${what} | ${read} | ${starter} | ${personal} | ${pro} |`), what);
   // 2026-11-29: Read never writes, whatever the key.
   assert.match(plans, /On Read, every key has read-only access/);
+  // 2026-12-15: a minute's cap on every plan, and LinkedIn and email keep their own.
+  assert.match(plans, /at most 20 messages a minute, and LinkedIn and email stay at 30 an hour and 150 a day/);
   assert.match(plans, /[Cc]alls are counted, never billed/);
   assert.match(plans, /[Ee]very plan allows up to 100 active API keys/, 'keys are a sanity cap, not a plan difference (R124)');
   assert.match(plans, /`key_limit_reached`[^\n]*`webhook_limit_reached`/, 'a downgrade refuses new ones, deletes none');

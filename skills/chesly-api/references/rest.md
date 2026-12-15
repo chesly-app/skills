@@ -280,14 +280,14 @@ On Personal or Pro, a full-access key with **Calls** turned on at https://web.ch
 | Requests, per key and for all of a user's keys together | The plan's: `limits.requests_per_second` and `limits.requests_per_minute` |
 | Since-feed pages (`GET /v1/messages?since=`) | 30 a minute, per user (Wave 2) |
 | Searches, catch-ups | 30 a minute each, per user |
-| Sends on WhatsApp | 60 an hour and 250 a day, per account |
-| Sends on every other network, email included | 30 an hour and 150 a day, per account |
+| Sends, per account | The plan's: 60 an hour and 300 a day on Starter, 300 and 2,000 on Personal, 600 and 5,000 on Pro; at most 20 a minute on every plan |
+| Sends on LinkedIn and email, per account | 30 an hour and 150 a day on every plan, at most 20 a minute |
 | Files | One per message, up to 50 MB (50,000,000 bytes), or 25 MB (25,000,000 bytes) to email |
 | Live streams | The plan's: `limits.event_streams` |
 | Webhooks | The plan's: `limits.webhooks` |
 | Active keys | Up to 100 on every plan (`limits.api_keys`) |
 
-Past a limit: `429` with `Retry-After`. More keys separate agents, but never add requests: a user's keys share the plan's limit. `GET /v1/me` has the plan's numbers in `limits`, and each account's sends so far (`limits.sends`: `per_hour`, `per_day`, `used_last_hour`, `used_last_day`). Every answer carries `RateLimit` and `RateLimit-Policy` headers.
+Past a limit: `429` with `Retry-After`. More keys separate agents, but never add requests: a user's keys share the plan's limit. `GET /v1/me` has the plan's numbers in `limits`, and each account's send caps and sends so far (`limits.sends`: `per_minute`, `per_hour`, `per_day`, `used_last_minute`, `used_last_hour`, `used_last_day`). Every answer carries `RateLimit` and `RateLimit-Policy` headers.
 
 ## Plans and billing
 
@@ -297,7 +297,7 @@ Four flat plans, with the same API: reads, events, webhooks, the CLI and MCP, on
 |---|---|---|---|---|
 | Monthly (USD, before tax) | $10 | $20 | $49 | $99 |
 | Yearly (USD, before tax) | $100 | $200 | $490 | $990 |
-| Sends | no: read only | yes | yes | yes |
+| Sends, per account | no: read only | 60 an hour, 300 a day | 300 an hour, 2,000 a day | 600 an hour, 5,000 a day |
 | Transcription a month | none | none | 600 minutes | 3,000 minutes |
 | Voice calls a month | none | none | 60 minutes | no monthly limit |
 | Webhooks | 5 | 5 | 25 | 100 |
@@ -308,7 +308,7 @@ Four flat plans, with the same API: reads, events, webhooks, the CLI and MCP, on
 | Includes | no Chesly app plan | no Chesly app plan | Chesly Plus | Chesly Max |
 | Connected accounts (app caps) | 5, one per network | 5, one per network | 10, up to 3 per network | 50, up to 10 per network |
 
-On Read, every key has read-only access. A write answers `403` `insufficient_scope`, and the MCP server lists only the read tools. Yearly costs 10 months' price, and transcription limits still reset monthly. See the [pricing page](https://agents.chesly.app/pricing) for local prices.
+On Read, every key has read-only access. A write answers `403` `insufficient_scope`, and the MCP server lists only the read tools. On every plan that sends, an account sends at most 20 messages a minute, and LinkedIn and email stay at 30 an hour and 150 a day. Yearly costs 10 months' price, and transcription limits still reset monthly. See the [pricing page](https://agents.chesly.app/pricing) for local prices.
 
 Every plan allows up to 100 active API keys: a cap against runaway scripts, not a plan difference, since a user's keys share the request limits.
 

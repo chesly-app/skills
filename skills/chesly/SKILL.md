@@ -50,7 +50,7 @@ On a server or in CI, the user can set `CHESLY_API_KEY` to a key from https://we
 - Always pass `--json`. Results go to standard output; an error is one JSON line on standard error, with its `code`.
 - Email isn't in the default lists: add `--network email` to `chats`, `catchup`, `search`, `read` and `send`.
 - A name that matches several chats exits 4 with `candidates`: pick one by its `id`, or ask the user which they mean.
-- Sends go out from the user's real account. Each account may send 60 messages an hour and 250 a day on WhatsApp, and 30 an hour and 150 a day on every other network, email included.
+- Sends go out from the user's real account. Each account may send at most 20 messages a minute, and, by API plan, 60 an hour and 300 a day on Starter, 300 an hour and 2,000 a day on Personal, or 600 an hour and 5,000 a day on Pro. LinkedIn and email stay at 30 an hour and 150 a day on every plan.
 - Sends go only to chats the user already has. Chesly can't start a new conversation.
 - Message requests (`is_message_request: true`) can be read, but not answered.
 - Exit 5 means not final, come back to it (a rate limit, a send limit, too many streams, or a brief outage): wait the error's `retry_after` seconds, then run the command again, or, without `retry_after` (a gateway's 502 or 504), wait a few seconds and give up after a few tries. When the wait is long, such as a send limit or a network paused for an hour, tell the user instead of waiting. After `delivery_unconfirmed`, don't resend: read the chat.
