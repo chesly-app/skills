@@ -103,7 +103,7 @@ Every error is `application/problem+json` (RFC 9457):
 - `title` is fixed per code; `detail` explains this occurrence. `request_id` is what support looks up.
 - A `400` from bad parameters lists each problem in `errors`, with its `detail` and `pointer`.
 - A `429` or `503` carries `Retry-After` and `retry_after`, in seconds. A `503` `upstream_unavailable` is temporary: retry it.
-- Codes to expect: `invalid_api_key` (401), `insufficient_scope` (403), `chat_not_found`, `message_not_found` and `media_not_found` (404), `message_not_editable` and `message_not_deletable` (409), `file_url_invalid` (400) and `file_fetch_failed` (422) for a file sent by URL, `rate_limited` and `send_limit_reached` (429), `api_plan_required` and `transcription_limit_reached` (402), `upstream_unavailable` and `plan_unavailable` (503).
+- Codes to expect: `invalid_api_key` (401), `insufficient_scope` (403), `chat_not_found`, `message_not_found` and `media_not_found` (404), `message_not_editable` and `message_not_deletable` (409), `file_url_invalid` (400) and `file_fetch_failed` (422) for a file sent by URL, `rate_limited` and `send_limit_reached` (429), `api_plan_required`, `free_limit_reached` and `transcription_limit_reached` (402), `upstream_unavailable` and `plan_unavailable` (503).
 
 ## Idempotency (Wave 2)
 
@@ -314,6 +314,6 @@ Every plan allows up to 100 active API keys: a cap against runaway scripts, not 
 
 - Calls are counted, never billed: `plan.calls_this_period` in `GET /v1/me` shows them.
 - `plan` in `GET /v1/me` says which plan it is (`read`, `starter`, `personal` or `pro`), monthly or yearly (`interval`), its status, when it renews (`renews_at`) and the period its usage counts in, and `limits` has its numbers. Read them rather than assume.
-- Each account gets one 7-day trial with the chosen plan's limits. A card is required.
+- The free plan gives 100 requests and 10 replies a month on your own chats, starting again on the 1st (UTC); past either, calls answer `402` `free_limit_reached`. Paid plans have no trial.
 - An upgrade applies at once. A downgrade, or yearly to monthly, applies at the end of the billing period, so its lower limits start then; until then `plan.scheduled_change` shows it (`{ plan, interval, at }`: the plan and how often it bills after the change, or `null` when nothing is waiting). A downgrade deletes nothing, but a new key or webhook past the plan's limit is refused (`key_limit_reached`, `webhook_limit_reached`).
-- `402` `api_plan_required` means there is no plan. The user buys, switches and manages it at https://web.chesly.app/api/billing.
+- `402` `api_plan_required` means what was asked needs a paid plan, such as webhooks and live events. The user buys, switches and manages it at https://web.chesly.app/api/billing.

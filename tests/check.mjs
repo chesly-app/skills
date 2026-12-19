@@ -185,6 +185,8 @@ const API_NAMES = new Set([
   'api_version', 'requests_per_second', 'requests_per_minute', 'api_keys', 'event_streams', 'per_minute', 'per_hour', 'per_day',
   'used_last_minute', 'used_last_hour', 'used_last_day', 'period_start', 'period_end', 'trial_ends_at', 'cancel_at', 'calls_this_period',
   'transcription_seconds_this_period', 'transcription_seconds_included', 'scheduled_change', 'event_retention_days',
+  // GET /v1/me's plan, 2026-12-19: the free plan's month, null while a plan is held.
+  'free', 'requests_included', 'requests_this_month', 'replies_included', 'replies_this_month', 'resets_at',
   // Fields: delivery, events, webhooks and their deliveries, contacts, transcripts, keys and problems.
   'updated_at', 'created_at', 'last_read_message_id', 'event_types', 'disabled_reason', 'failing_since',
   'previous_secret_expires_at', 'delivery_id', 'event_id', 'event_type', 'next_attempt_at', 'last_attempt_at',
@@ -204,7 +206,7 @@ const API_NAMES = new Set([
   'internal_error', 'idempotency_key_invalid', 'idempotency_key_reused', 'idempotency_in_progress', 'message_request',
   'send_limit_reached', 'text_too_long', 'invalid_reply_to', 'unsupported_chat', 'events_expired', 'too_many_streams',
   'webhook_not_found', 'webhook_limit_reached', 'invalid_webhook_url', 'not_a_voice_note', 'transcription_unavailable',
-  'key_not_found', 'key_limit_reached', 'api_plan_required', 'transcription_limit_reached', 'plan_unavailable',
+  'key_not_found', 'key_limit_reached', 'api_plan_required', 'transcription_limit_reached', 'free_limit_reached', 'plan_unavailable',
   'already_subscribed', 'terms_changed', 'email_send_failed', 'account_reconnect_required', 'api_paused',
   'payload_too_large', 'upload_timeout', 'message_not_editable', 'message_not_deletable', 'file_url_invalid',
   'file_fetch_failed', 'link_not_found', 'calls_unavailable', 'call_minutes_exhausted', 'call_not_found', 'call_in_progress',
@@ -1421,5 +1423,36 @@ test('edits_are_only_for_messages_sent_from_chesly', () => {
     assert.match(text, /sent from Chesly/, `${file}: only messages sent from Chesly`);
     const { inline } = parseMarkdown(text);
     for (const code of ['message_not_editable', 'message_not_deletable']) assert.ok(inline.includes(code), `${file} names ${code}`);
+  }
+});
+
+test('the_free_plan_replaces_the_trial', () => {
+  // 2026-12-19: an account without a paid plan gets 100 requests and 10 replies a month, with no card; no plan has a
+  // trial, and the sign-in offers a plan only once the free month is used up.
+  assert.ok(
+    apiReference('rest.md').includes(
+      '- The free plan gives 100 requests and 10 replies a month on your own chats, starting again on the 1st (UTC); past either, calls answer `402` `free_limit_reached`. Paid plans have no trial.',
+    ),
+    'rest.md gives the free plan',
+  );
+  assert.ok(
+    read('README.md').includes(
+      'Connect at least one account in the Chesly app. The free plan covers 100 requests and 10 replies a month. Read gives your agent unlimited read-only access; choose Starter, Personal or Pro if you want it to reply more.',
+    ),
+    'the README gives the free plan',
+  );
+  for (const file of copyFiles()) {
+    assert.doesNotMatch(read(file), /\d+-day trial|free trial|a card is required|offers a plan if they have none|The API needs a plan|means there is no plan/i, file);
+  }
+  // Past the free month the agent tells the user what the error says, and doesn't retry.
+  for (const file of [
+    join('skills', 'chesly', 'SKILL.md'),
+    join('skills', 'chesly', 'references', 'commands.md'),
+    join('skills', 'chesly-api', 'SKILL.md'),
+    join('skills', 'chesly-api', 'references', 'mcp.md'),
+  ]) {
+    const lines = read(file).split('\n').filter((line) => line.includes('`free_limit_reached`'));
+    assert.ok(lines.length > 0, `${file} names free_limit_reached`);
+    for (const line of lines) assert.match(line, /Don't retry/, `${file}: ${line}`);
   }
 });

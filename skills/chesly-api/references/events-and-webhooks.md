@@ -185,7 +185,7 @@ A retried event can arrive after newer ones: order events by `timestamp`, and sk
 - GitHub secret scanning revoked the API key that created it, last changed it, or set its URL (`key_revoked`). The owner is emailed. Check the webhook's URL before you turn it back on.
 - A `PATCH` with `{"enabled": false}` turns it off (`user`).
 - While it is off, its pending deliveries are dropped. `PATCH` it with `{"enabled": true}` to turn it back on.
-- While the account has no API plan, deliveries are dropped instead of sent.
+- While the account has no paid plan, deliveries are dropped instead of sent.
 
 ### Rotate, test and debug
 

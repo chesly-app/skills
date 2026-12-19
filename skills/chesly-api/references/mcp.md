@@ -33,6 +33,7 @@ Chesly hosts the MCP server, so there is nothing to install or run: the URL is `
 - `send_message` follows the REST API's rules: only chats the user has, no message requests, a `reply_to` from that chat (else `invalid_reply_to`), the send limits, and at most once per `idempotency_key`. Pass one, and reuse it if you call again after an unclear failure. To an email chat it is a reply to everyone on the thread, with text and at most one file of 25 MB ([Sending](rest.md#sending-wave-2)).
 - `edit_message` and `delete_message` follow the REST API's rules: only the user's own messages, edits only of ones sent from Chesly (its apps or the API) and only of text, no email, and each network's time limits ([the table](rest.md#editing-and-deleting)). Past them they answer `message_not_editable` or `message_not_deletable`, whose `detail` says why: tell the user, don't retry. Calling either again is safe: the same text, or a message already deleted, gets the same answer.
 - `transcribe_voice_note` past the period's minutes on Personal or Pro answers `transcription_limit_reached`: tell the user they come back next period, or that Pro has 3,000 minutes. Read and Starter have no transcription, so even the first voice note gets it: tell the user transcription needs Personal or Pro. Don't retry.
+- Once the free plan's month is used up, tools answer `free_limit_reached`, whose `detail` says when it comes back and where to upgrade: tell the user. Don't retry.
 
 ## Files
 
@@ -52,7 +53,7 @@ Chesly hosts the MCP server, so there is nothing to install or run: the URL is `
 
 ## Setup
 
-Two ways in. Claude, ChatGPT, Claude Code and other clients with MCP's OAuth sign in with the user's Chesly account: add the URL and they sign in on a Chesly page, with no key to paste, and the page offers a plan if they have none. Anything else sends a key as a bearer token. A signed-in app is listed under Connected apps at https://web.chesly.app/api/keys, where Disconnect signs it out at once.
+Two ways in. Claude, ChatGPT, Claude Code and other clients with MCP's OAuth sign in with the user's Chesly account: add the URL and they sign in on a Chesly page, with no key to paste, and the page offers a plan once the free plan's month is used up. Anything else sends a key as a bearer token. A signed-in app is listed under Connected apps at https://web.chesly.app/api/keys, where Disconnect signs it out at once.
 
 ### Claude
 
