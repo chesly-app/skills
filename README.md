@@ -9,7 +9,7 @@ Agent skills for [Chesly](https://agents.chesly.app). With them, your agent read
 
 ## Install
 
-Connect at least one account in the Chesly app. The free plan covers 100 requests and 10 replies a month. Read gives your agent unlimited read-only access; choose Starter, Personal or Pro if you want it to reply more. Compare plans on the [pricing page](https://agents.chesly.app/pricing).
+Connect at least one account in the Chesly app. The free plan covers 100 requests and 10 replies a month. Read gives your agent unlimited read-only access; choose Starter, Personal or Pro if you want it to reply more. Compare plans on the [pricing page](https://agents.chesly.app/pricing) and start your 7-day trial in [API billing](https://web.chesly.app/api/billing).
 
 ### Any agent
 

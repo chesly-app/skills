@@ -314,6 +314,6 @@ Every plan allows up to 100 active API keys: a cap against runaway scripts, not 
 
 - Calls are counted, never billed: `plan.calls_this_period` in `GET /v1/me` shows them.
 - `plan` in `GET /v1/me` says which plan it is (`read`, `starter`, `personal` or `pro`), monthly or yearly (`interval`), its status, when it renews (`renews_at`) and the period its usage counts in, and `limits` has its numbers. Read them rather than assume.
-- The free plan gives 100 requests and 10 replies a month on your own chats, starting again on the 1st (UTC); past either, calls answer `402` `free_limit_reached`. Paid plans have no trial.
+- The free plan gives 100 requests and 10 replies a month on your own chats, starting again on the 1st (UTC); past either, calls answer `402` `free_limit_reached`. Each account gets one 7-day trial on a paid plan, and a card is required.
 - An upgrade applies at once. A downgrade, or yearly to monthly, applies at the end of the billing period, so its lower limits start then; until then `plan.scheduled_change` shows it (`{ plan, interval, at }`: the plan and how often it bills after the change, or `null` when nothing is waiting). A downgrade deletes nothing, but a new key or webhook past the plan's limit is refused (`key_limit_reached`, `webhook_limit_reached`).
 - `402` `api_plan_required` means what was asked needs a paid plan, such as webhooks and live events. The user buys, switches and manages it at https://web.chesly.app/api/billing.

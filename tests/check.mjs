@@ -1426,23 +1426,24 @@ test('edits_are_only_for_messages_sent_from_chesly', () => {
   }
 });
 
-test('the_free_plan_replaces_the_trial', () => {
-  // 2026-12-19: an account without a paid plan gets 100 requests and 10 replies a month, with no card; no plan has a
-  // trial, and the sign-in offers a plan only once the free month is used up.
+test('the_free_plan_and_one_trial_on_a_paid_plan', () => {
+  // 2026-12-19: an account without a paid plan gets 100 requests and 10 replies a month, with no card, and the sign-in
+  // offers a plan only once the free month is used up. Beside it, each account keeps one 7-day trial on a paid plan,
+  // with a card, for now (Nino).
   assert.ok(
     apiReference('rest.md').includes(
-      '- The free plan gives 100 requests and 10 replies a month on your own chats, starting again on the 1st (UTC); past either, calls answer `402` `free_limit_reached`. Paid plans have no trial.',
+      '- The free plan gives 100 requests and 10 replies a month on your own chats, starting again on the 1st (UTC); past either, calls answer `402` `free_limit_reached`. Each account gets one 7-day trial on a paid plan, and a card is required.',
     ),
-    'rest.md gives the free plan',
+    'rest.md gives the free plan and the trial on a paid plan',
   );
   assert.ok(
     read('README.md').includes(
-      'Connect at least one account in the Chesly app. The free plan covers 100 requests and 10 replies a month. Read gives your agent unlimited read-only access; choose Starter, Personal or Pro if you want it to reply more.',
+      'Connect at least one account in the Chesly app. The free plan covers 100 requests and 10 replies a month. Read gives your agent unlimited read-only access; choose Starter, Personal or Pro if you want it to reply more. Compare plans on the [pricing page](https://agents.chesly.app/pricing) and start your 7-day trial in [API billing](https://web.chesly.app/api/billing).',
     ),
-    'the README gives the free plan',
+    'the README gives the free plan and the 7-day trial',
   );
   for (const file of copyFiles()) {
-    assert.doesNotMatch(read(file), /\d+-day trial|free trial|a card is required|offers a plan if they have none|The API needs a plan|means there is no plan/i, file);
+    assert.doesNotMatch(read(file), /have no trial|offers a plan if they have none|The API needs a plan|means there is no plan/i, file);
   }
   // Past the free month the agent tells the user what the error says, and doesn't retry.
   for (const file of [
